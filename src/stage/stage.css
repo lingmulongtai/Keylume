@@ -1,181 +1,265 @@
 .performance-page {
-  padding: 24px 32px 48px;
-  max-width: 1720px;
+  padding: 26px 32px 44px;
+  max-width: 1360px;
   margin: auto;
 }
+
 .performance-page .screen-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  gap: 14px;
 }
+
 .performance-page h1 {
   font-size: 25px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
   margin: 0;
 }
+
 .performance-page p {
-  color: #a5afbd;
+  color: var(--muted);
+  margin-top: 4px;
 }
+
 .stage-mode {
-  display: flex;
-  gap: 4px;
-  border-bottom: 1px solid #3b424b;
+  display: inline-flex;
+  gap: 3px;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
+
+.stage-mode button {
+  padding: 7px 14px;
+  border-radius: 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .stage-mode button.active {
-  border-color: #d0b58d;
-  background: #393328;
+  background: var(--glass-pill-bg);
+  color: var(--glass-pill-ink);
+  font-weight: 500;
 }
+
 .stage-preview {
   width: 100%;
-  min-height: 230px;
-  max-height: 520px;
-  background: #080b10;
-  border: 1px solid #39404c;
-  margin-top: 20px;
+  min-height: 220px;
+  max-height: 500px;
+  background: #090a0d;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  margin-top: 18px;
   overflow: hidden;
 }
+
 .stage-canvas {
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
 }
+
 .stage-toolbar,
 .stage-transport {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   padding: 14px 0;
   flex-wrap: wrap;
 }
+
 .stage-toolbar > span {
   flex: 1;
+  min-width: 180px;
   font-size: 12px;
-  color: #a1acbc;
+  color: var(--muted);
 }
-.stage-toolbar button {
-  display: flex;
+
+.stage-toolbar button:not(.primary),
+.stage-transport button:not(.primary) {
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
 }
+
+.stage-toolbar button:not(.primary):hover,
+.stage-transport button:not(.primary):hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
 .stage-transport input[type='range'] {
   flex: 1;
-  min-width: 160px;
+  min-width: 140px;
 }
+
 .stage-transport output {
   font-variant-numeric: tabular-nums;
   font-size: 12px;
+  color: var(--text-soft);
 }
+
 .stage-practice {
-  border-top: 1px solid #39404c;
-  border-bottom: 1px solid #39404c;
-  margin: 12px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  padding: 16px 20px;
+  margin: 14px 0;
 }
+
 .stage-scores {
   display: flex;
-  gap: 32px;
-  padding: 16px 0 24px;
+  gap: 26px;
+  padding: 14px 0 20px;
   align-items: center;
+  flex-wrap: wrap;
 }
+
 .stage-scores strong {
   font-size: 30px;
-  color: #b1d9ed;
+  font-weight: 600;
+  color: var(--accent);
 }
+
 .stage-scores span {
-  font-size: 21px;
+  font-size: 20px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+
 .stage-scores small {
   display: block;
   font-size: 9px;
-  letter-spacing: 0.13em;
-  color: #9aa6b8;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-top: 2px;
 }
+
 .stage-options {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 26px;
-  margin: 20px 0;
+  gap: 18px;
+  margin: 18px 0;
 }
+
 .stage-options fieldset {
-  border: 0;
-  border-top: 1px solid #3c424a;
-  padding: 20px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--panel);
+  padding: 18px;
   min-width: 0;
 }
+
 .stage-options legend {
-  font-size: 13px;
-  padding-right: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  padding: 0 8px;
 }
+
 .stage-field {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 15px;
   font-size: 12px;
 }
+
 .stage-field span {
   display: flex;
   justify-content: space-between;
+  color: var(--text-soft);
 }
+
 .stage-field small {
   font-size: 11px;
-  color: #a7afbd;
+  color: var(--muted);
 }
+
 .stage-field input[type='range'] {
   width: 100%;
 }
+
 .stage-pair {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   margin-bottom: 14px;
 }
+
 .stage-pair > label {
   flex: 1;
   font-size: 11px;
   min-width: 0;
+  color: var(--text-soft);
 }
+
 .stage-pair input {
   width: 100%;
   display: block;
   margin-top: 6px;
 }
+
 .stage-pair button {
   flex: 1;
   font-size: 11px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.04);
 }
+
 .stage-monitor {
   display: flex;
   gap: 10px;
   align-items: center;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   font-size: 12px;
 }
+
 .stage-monitor small {
   display: block;
-  color: #8e9bad;
-  margin-top: 3px;
+  color: var(--muted);
+  margin-top: 2px;
 }
+
 .stage-tracks {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   flex-wrap: wrap;
   font-size: 12px;
+  padding-top: 8px;
 }
+
 .stage-hint {
   font-size: 11px;
-  line-height: 1.9;
-  max-width: 950px;
+  line-height: 1.8;
+  max-width: 920px;
+  color: var(--muted);
 }
+
 .stage-options fieldset > label:not(.stage-field) {
-  margin-right: 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px 10px 0;
   font-size: 12px;
 }
+
 .stage-fullscreen {
   position: fixed;
   inset: 0;
   background: transparent;
 }
+
 html[data-surface='stage'],
 html[data-surface='stage'] body,
 html[data-surface='stage'] #root {
@@ -184,9 +268,11 @@ html[data-surface='stage'] #root {
   min-height: 0;
   overflow: hidden;
 }
+
 .transparent-preview {
-  background: repeating-conic-gradient(#25282d 0% 25%, #31353b 0% 50%) 0 / 28px 28px;
+  background: repeating-conic-gradient(#1b1d23 0% 25%, #23262e 0% 50%) 0 / 28px 28px;
 }
+
 .stage-exit {
   position: fixed;
   right: 20px;
@@ -196,131 +282,143 @@ html[data-surface='stage'] #root {
   opacity: 0.18;
   transition: opacity 0.2s;
 }
+
 .stage-exit:hover,
 .stage-exit:focus-within {
   opacity: 1;
 }
+
 .stage-exit button {
-  background: #141b27;
+  background: #141720;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 6px 12px;
 }
+
 .stage-exit span {
   font-size: 12px;
-}
-.app-navigation nav button {
-  padding-left: 10px;
-  padding-right: 10px;
-}
-@media (max-width: 1100px) {
-  .performance-page {
-    padding: 20px;
-  }
-  .stage-options {
-    gap: 16px;
-  }
-  .stage-scores {
-    gap: 18px;
-  }
-  .navigation-utilities .help {
-    font-size: 0;
-  }
-  .navigation-utilities .help svg {
-    width: 17px;
-  }
 }
 
 .groove-details {
   margin-top: 14px;
-  border-top: 1px solid #38404a;
-  border-bottom: 1px solid #38404a;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  padding: 0 16px;
 }
+
 .groove-details > summary {
   padding: 13px 0;
   cursor: pointer;
   font-size: 13px;
+  font-weight: 500;
 }
+
 .groove-panel {
-  padding: 12px 0;
+  padding: 8px 0 16px;
 }
+
 .groove-heading {
   display: flex;
   align-items: center;
-  gap: 20px;
-  margin-bottom: 18px;
+  gap: 16px;
+  margin-bottom: 16px;
   flex-wrap: wrap;
 }
+
 .groove-heading strong {
   font-size: 12px;
-  letter-spacing: 0.12em;
-  color: #d5be9c;
-  min-width: 100px;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  min-width: 96px;
 }
+
 .groove-heading label {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   font-size: 12px;
 }
+
 .groove-heading input[type='number'] {
-  width: 75px;
+  width: 72px;
 }
+
 .groove-heading small {
-  color: #a1adbd;
+  color: var(--muted);
   font-size: 11px;
 }
+
 .groove-heading output {
   margin-left: auto;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
+
 .groove-heading .recording {
-  color: #f29494;
+  color: var(--error);
 }
+
 .drum-pads {
   display: grid;
   grid-template-columns: repeat(8, 1fr);
   gap: 8px;
-  margin-bottom: 28px;
+  margin-bottom: 22px;
 }
+
 .drum-pads button {
-  height: 66px;
+  height: 62px;
   position: relative;
-  background: #292d33;
-  border-color: #505762;
-  color: #e0d5c4;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: 11px;
+  color: var(--text);
   font-size: 12px;
 }
+
+.drum-pads button:hover {
+  border-color: rgba(149, 181, 255, 0.45);
+}
+
 .drum-pads small {
   position: absolute;
   top: 5px;
   left: 8px;
   font-size: 9px;
-  color: #a5adba;
+  color: var(--muted);
 }
+
 .drum-pads button.hit {
-  background: #725338;
+  background: rgba(149, 181, 255, 0.25);
+  border-color: var(--accent);
 }
+
 .groove-panel progress {
   width: 100%;
   height: 5px;
-  accent-color: #d5b58d;
+  accent-color: var(--accent);
 }
+
 .record-button {
-  color: #f1a0a0 !important;
+  color: #ff9c9c !important;
 }
+
 .drum-editor {
-  margin: -12px 0 26px;
+  margin: -8px 0 20px;
   font-size: 12px;
 }
+
 .drum-editor summary {
   cursor: pointer;
-  padding: 10px 0;
+  padding: 8px 0;
   color: var(--muted);
 }
+
 .drum-editor-fields {
   display: grid;
-  grid-template-columns: repeat(3, minmax(140px, 1fr));
-  gap: 16px;
-  padding: 16px 0;
+  grid-template-columns: repeat(3, minmax(120px, 1fr));
+  gap: 14px;
+  padding: 14px 0;
 }
 
 html[data-surface='stage-controls'],
@@ -330,40 +428,49 @@ html[data-surface='stage-controls'] #root {
   min-height: 0;
   overflow: auto;
 }
+
 .stage-controls {
-  padding: 10px 16px;
-  background: #202123;
+  padding: 12px 16px;
+  background: rgba(16, 18, 24, 0.94);
+  backdrop-filter: blur(22px);
 }
+
 .stage-controls-heading {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
   font-size: 11px;
   margin-bottom: 6px;
 }
+
 .stage-controls-heading > strong {
-  color: #72edc3;
+  color: var(--accent);
   margin-right: auto;
 }
+
 .stage-controls .stage-toolbar {
   margin: 0 0 4px;
-  gap: 12px;
+  gap: 10px;
 }
+
 .stage-controls .stage-toolbar strong {
-  max-width: 350px;
+  max-width: 340px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .stage-controls .stage-transport {
   margin: 0;
   padding: 0;
 }
+
 .stage-controls [role='alert'] {
-  color: #f1a0a0;
+  color: var(--error);
   margin: 3px 0;
   font-size: 11px;
 }
+
 .stage-hand-controls {
   display: flex;
   flex-wrap: wrap;
@@ -371,22 +478,43 @@ html[data-surface='stage-controls'] #root {
   align-items: center;
   font-size: 12px;
 }
+
 .stage-hand-controls label {
   display: flex;
   align-items: center;
   gap: 8px;
 }
+
 .stage-hand-controls small {
   width: 100%;
   color: var(--muted);
 }
+
 .stage-hand-controls input[type='number'] {
   width: 70px;
 }
+
 .stage-controls .stage-hand-controls {
   margin-top: 8px;
   font-size: 11px;
 }
+
 .stage-controls .stage-hand-controls input[type='range'] {
   width: 100px;
+}
+
+@media (max-width: 1160px) {
+  .performance-page {
+    padding: 20px;
+  }
+  .stage-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .stage-scores {
+    gap: 16px;
+  }
+  .drum-pads {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
