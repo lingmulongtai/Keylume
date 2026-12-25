@@ -10,6 +10,7 @@ mod sound_library;
 mod system;
 mod update_http;
 mod updater;
+mod window_glass;
 use crate::{
     device::hardware::MidiPacket,
     model::*,
@@ -33,12 +34,25 @@ fn show(app: &tauri::AppHandle) {
         let _ = w.show();
         let _ = w.set_focus();
     } else {
-        let _ = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        if let Ok(w) = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
             .title("Keylume")
             .inner_size(1280., 800.)
             .min_inner_size(1024., 680.)
-            .build();
+            .decorations(false)
+            .transparent(true)
+            .shadow(true)
+            .build()
+        {
+            window_glass::apply(&w, false);
+        }
     }
+}
+#[tauri::command]
+fn set_window_glass(window: tauri::WebviewWindow, clear: bool) -> Result<(), String> {
+    if window.label() == "main" {
+        window_glass::apply(&window, clear);
+    }
+    Ok(())
 }
 #[tauri::command]
 fn get_state(core: tauri::State<'_, Arc<Core>>) -> Result<StateView, String> {
@@ -505,7 +519,8 @@ pub fn run() {
             get_update_state,
             check_updates,
             dismiss_update,
-            open_update
+            open_update,
+            set_window_glass
         ])
         .setup(move |app| {
             let root = smoke_report
@@ -669,6 +684,8 @@ pub fn run() {
                 if let Some(w) = app.get_webview_window("main") {
                     w.close()?;
                 }
+            } else if let Some(w) = app.get_webview_window("main") {
+                window_glass::apply(&w, false);
             }
             system::listen();
             runtime::spawn(app.handle().clone(), core.clone(), rx);
