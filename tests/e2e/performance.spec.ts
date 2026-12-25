@@ -4,6 +4,8 @@ test('live hardware controls, pedal and snapshots survive navigating the editor'
 }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'ホーム', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'インスペクタ', exact: true }).click();
+  await expect(page.getByTestId('sustain-state')).toBeVisible();
   const fader = page.locator('.device-base [data-control="fader-1"]');
   await expect(fader).toHaveAttribute('data-value', 'unknown');
   await page.evaluate(async () => {
@@ -45,7 +47,12 @@ test('live hardware controls, pedal and snapshots survive navigating the editor'
 
 test('piano preferences persist and screen keys release on focus loss', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'ピアノをオン', exact: true }).click();
+  const power = page.getByRole('button', { name: 'ピアノをオン', exact: true });
+  await expect(power.getByRole('status')).toHaveText('オフ');
+  await power.click();
+  await expect(
+    page.getByRole('button', { name: 'ピアノをオフ', exact: true }).getByRole('status'),
+  ).toHaveText('オン');
   await page.getByRole('button', { name: 'ピアノを1オクターブ上げる' }).click();
   await expect(page.getByLabel('ピアノのオクターブ', { exact: true })).toHaveText('+1');
   await page.getByLabel('ピアノ音量', { exact: true }).fill('0.3');
@@ -66,7 +73,7 @@ test('piano preferences persist and screen keys release on focus loss', async ({
     'true',
   );
   await expect(page.getByLabel('ピアノのオクターブ', { exact: true })).toHaveText('+1');
-  await expect(page.getByRole('button', { name: '音源を選ぶ', exact: true })).toContainText(
+  await expect(page.getByRole('group', { name: '選択中の音源', exact: true })).toContainText(
     'FM Electric Piano',
   );
   const key = page.getByRole('button', { name: '鍵盤 60（ピアノ）', exact: true });

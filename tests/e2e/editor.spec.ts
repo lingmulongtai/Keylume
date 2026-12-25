@@ -130,6 +130,22 @@ test('all screens load without browser errors at the minimum window size', async
   expect(errors).toEqual([]);
 });
 
+test('device options dismiss with Escape and outside clicks', async ({ page }) => {
+  const options = page.getByLabel('本体の操作', { exact: true });
+  const brightness = page.getByRole('slider', { name: 'マスター輝度' });
+  await options.click();
+  await expect(brightness).toBeVisible();
+  await brightness.click();
+  await expect(brightness).toBeVisible();
+  await brightness.focus();
+  await page.keyboard.press('Escape');
+  await expect(brightness).toBeHidden();
+  await expect(options).toBeFocused();
+  await options.click();
+  await page.getByRole('heading', { name: 'ホーム', exact: true }).click();
+  await expect(brightness).toBeHidden();
+});
+
 test('hardware face and clickable controls stay aligned at full zoom', async ({ page }) => {
   await expect(page.locator('.device-base [data-key]')).toHaveCount(61);
   const physical = await page.locator('.device-base [data-control="pad.top.1"] rect').boundingBox();
@@ -137,6 +153,10 @@ test('hardware face and clickable controls stay aligned at full zoom', async ({ 
     .getByRole('button', { name: 'pad.top.1 rgb LED', exact: true })
     .boundingBox();
   expect(Math.abs(physical!.x + physical!.width / 2 - hit!.x - hit!.width / 2)).toBeLessThan(1);
+  const inspector = page.getByRole('button', { name: 'インスペクタ', exact: true });
+  await expect(inspector).toHaveAttribute('aria-expanded', 'false');
+  await inspector.click();
+  await expect(page.getByRole('button', { name: 'インスペクタを閉じる' })).toBeVisible();
   for (let i = 0; i < 10; i++)
     await page.getByRole('button', { name: '拡大', exact: true }).click();
   await page.getByRole('button', { name: 'btn.record mono LED', exact: true }).click();
@@ -144,6 +164,8 @@ test('hardware face and clickable controls stay aligned at full zoom', async ({ 
     page.getByRole('button', { name: 'btn.record mono LED', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: '表示をリセット', exact: true }).click();
+  await page.getByRole('button', { name: 'インスペクタを閉じる' }).click();
+  await expect(inspector).toHaveAttribute('aria-expanded', 'false');
   await page.getByLabel('適用するプリセット').click();
   await page.getByRole('button', { name: '一覧・管理', exact: true }).click();
   await expect(page.locator('.preset-card').first().locator('[data-key]')).toHaveCount(61);
