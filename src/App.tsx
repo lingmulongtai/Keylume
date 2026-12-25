@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  LayoutGrid,
+  House,
+  Ellipsis,
   Radio,
   Keyboard,
   Settings2,
   Sun,
   Pause,
   Play,
+  CircleHelp,
+  Github,
   ChevronRight,
   X,
   Save,
@@ -14,13 +17,12 @@ import {
 } from 'lucide-react';
 import type { AppState, Preset, Settings, Status } from './types';
 import { uid } from './types';
-import { getState, command, subscribe, native } from './api';
+import { getState, command, subscribe, native, openLink } from './api';
 import Editor from './Editor';
 import Stage from './stage/Stage';
 import Controller from './ControllerScreen';
 import { settingsDiff, mergeSettings } from './settings-patch';
 import {
-  PresetsScreen,
   ProfilesScreen,
   CoexistScreen,
   DeviceScreen,
@@ -28,16 +30,22 @@ import {
   SetupWizard,
 } from './Screens';
 import { Modal } from './components';
+import { appVersion } from './version';
+import { homepage } from '../package.json';
 import { useUpdates, UpdateBanner } from './Updates';
-import {
-  GlassSidebar,
-  WindowControls,
-  isSettingsPage,
-  settingsSubpages,
-  type AppPage,
-} from './GlassShell';
-import { setWindowGlass, toggleMaximizeWindow } from './window-chrome';
-
+type Page = 'stage' | 'lighting' | 'controller' | 'profiles' | 'coexist' | 'device' | 'settings';
+const pages = [
+  { id: 'lighting', name: 'ホーム', icon: House },
+  { id: 'stage', name: '演奏', icon: Play },
+  { id: 'controller', name: 'コントローラー', icon: Keyboard },
+  { id: 'settings', name: '設定', icon: Settings2 },
+] as const;
+const settingsPages = [
+  { id: 'settings', name: '一般' },
+  { id: 'profiles', name: 'プロファイル' },
+  { id: 'coexist', name: '共存設定' },
+  { id: 'device', name: 'デバイス' },
+] as const;
 const statusLabels: Record<string, string> = {
   starting: '接続を準備中',
   preview: 'プレビュー',
@@ -47,68 +55,45 @@ const statusLabels: Record<string, string> = {
   handoff: '待機中 · DAW 使用中',
   unsupported: '未対応モデル',
 };
-
-const pageMeta: Record<AppPage, { label: string; icon: typeof LayoutGrid }> = {
-  lighting: { label: 'ホーム', icon: LayoutGrid },
-  stage: { label: '演奏', icon: Play },
-  controller: { label: 'コントローラー', icon: Keyboard },
-  settings: { label: '設定 · 一般', icon: Settings2 },
-  profiles: { label: '設定 · プロファイル', icon: Settings2 },
-  coexist: { label: '設定 · 共存設定', icon: Settings2 },
-  device: { label: '設定 · デバイス', icon: Settings2 },
-};
-
-function readBoolPref(key: string, fallback: boolean): boolean {
-  try {
-    const v = localStorage.getItem(key);
-    return v === null ? fallback : v === '1';
-  } catch {
-    return fallback;
-  }
-}
-
 export default function App() {
   const [state, setState] = useState<AppState | null>(null),
-    [page, setPage] = useState<AppPage>('lighting'),
+    [page, setPage] = useState<Page>('lighting'),
     [notice, setNotice] = useState(''),
     [error, setError] = useState(''),
     [setup, setSetup] = useState(false),
-    [presetsModal, setPresetsModal] = useState(false),
-    [saveName, setSaveName] = useState<string | null>(null),
-    [clearGlass, setClearGlass] = useState(() => readBoolPref('keylume-ui-clear-glass', false)),
-    [focusMode, setFocusMode] = useState(() => readBoolPref('keylume-ui-focus-mode', false));
-
+    [saveName, setSaveName] = useState<string | null>(null);
+  const deviceOptions = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismissOutside = (event: Event) => {
+      const menu = deviceOptions.current;
+      if (menu?.open && !event.composedPath().includes(menu)) menu.open = false;
+    };
+    const dismissOnEscape = (event: KeyboardEvent) => {
+      const menu = deviceOptions.current;
+      if (event.key === 'Escape' && menu?.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', dismissOutside, true);
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('keydown', dismissOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside, true);
+      document.removeEventListener('focusin', dismissOutside);
+      document.removeEventListener('keydown', dismissOnEscape);
+    };
+  }, []);
   const latest = useRef(state);
   latest.current = state;
   const queue = useRef<Promise<unknown>>(Promise.resolve()),
     revision = useRef(0),
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
     pending = useRef<{ name: string; args: Record<string, unknown> } | null>(null);
-
   const toast = useCallback((message: string) => {
     setNotice(message);
   }, []);
   const updates = useUpdates(toast);
-
-  useEffect(() => {
-    document.documentElement.dataset.glass = clearGlass ? 'clear' : 'frosted';
-    try {
-      localStorage.setItem('keylume-ui-clear-glass', clearGlass ? '1' : '0');
-    } catch {
-      /* ignore */
-    }
-    void setWindowGlass(clearGlass);
-  }, [clearGlass]);
-
-  useEffect(() => {
-    document.documentElement.dataset.focus = focusMode ? 'true' : 'false';
-    try {
-      localStorage.setItem('keylume-ui-focus-mode', focusMode ? '1' : '0');
-    } catch {
-      /* ignore */
-    }
-  }, [focusMode]);
-
   const act = useCallback(
     (name: string, args: Record<string, unknown> = {}) => {
       if (timer.current) clearTimeout(timer.current);
@@ -134,7 +119,6 @@ export default function App() {
     },
     [toast],
   );
-
   const deferred = useCallback(
     (name: string, args: Record<string, unknown>) => {
       revision.current++;
@@ -161,7 +145,6 @@ export default function App() {
     },
     [act],
   );
-
   const edit = useCallback(
     (preset: Preset) => {
       setState((s) => (s ? { ...s, preset } : s));
@@ -169,7 +152,6 @@ export default function App() {
     },
     [deferred],
   );
-
   const saveSettings = useCallback(
     (settings: Settings) => {
       const patch = settingsDiff(latest.current?.settings, settings);
@@ -178,7 +160,6 @@ export default function App() {
     },
     [deferred],
   );
-
   useEffect(() => {
     let disposed = false;
     const cleanup: (() => void)[] = [];
@@ -219,13 +200,11 @@ export default function App() {
       cleanup.forEach((fn) => fn());
     };
   }, [toast]);
-
   useEffect(() => {
     if (!notice) return;
     const id = setTimeout(() => setNotice(''), 5000);
     return () => clearTimeout(id);
   }, [notice]);
-
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
@@ -237,156 +216,198 @@ export default function App() {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [state]);
-
   if (!state)
     return (
       <div className="loading">
-        <img src="/logo.svg" width={54} alt="" />
+        <img src="/logo.svg" width={60} alt="" />
         <h1>Keylume</h1>
         <p>{error || 'ライティングを準備しています…'}</p>
         {error && <button onClick={() => location.reload()}>再試行</button>}
       </div>
     );
-
   const props = { state, act, edit, saveSettings, toast };
   const onSave = () =>
     setSaveName(state.preset.builtin ? state.preset.name + ' のコピー' : state.preset.name);
-  const currentMeta = pageMeta[page];
-  const PageIcon = currentMeta.icon;
-  const hasNotification =
-    !state.settings.setupComplete ||
-    Boolean(updates.state.release && updates.state.dismissedVersion !== updates.state.release.version);
-
   return (
     <div className="app-shell">
-      <GlassSidebar
-        state={state}
-        page={page}
-        setPage={setPage}
-        clearGlass={clearGlass}
-        setClearGlass={setClearGlass}
-        focusMode={focusMode}
-        setFocusMode={setFocusMode}
-        hasNotification={hasNotification}
-        onApplyPreset={(id) => void act('apply_preset', { id })}
-        onSavePreset={onSave}
-        onOpenPresetsModal={() => setPresetsModal(true)}
-        onOpenSetup={() => setSetup(true)}
-        toast={toast}
-      />
-
-      <div className="app-content">
-        <header
-          className="app-header"
-          data-tauri-drag-region
-          onDoubleClick={(e) => {
-            if (e.target === e.currentTarget) void toggleMaximizeWindow();
+      <header className="app-navigation" data-tauri-drag-region>
+        <a
+          className="brand"
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            setPage('lighting');
           }}
+          aria-label="Keylume ライティング"
         >
-          <div className="header-crumb" data-tauri-drag-region>
-            <PageIcon size={15} strokeWidth={1.9} />
-            <span>{currentMeta.label}</span>
-          </div>
-
-          <div className="connection" data-tauri-drag-region>
-            <span className={'connection-dot ' + (state.paused ? 'paused' : '')} />
-            <span>
-              {statusLabels[state.status.connection] ?? state.status.connection}
-              <small>{state.settings.mock ? 'MockDevice' : 'Launchkey MK4 61'}</small>
-            </span>
-            {!native && !focusMode && <span className="browser-label">Preview</span>}
-          </div>
-
-          <div className="header-controls">
-            <button className="coexist-status" onClick={() => setPage('coexist')}>
-              <Radio size={13} />
-              <span>
-                {state.status.effectiveMode === 'handoff' ? 'DAW に譲る' : 'ライティング優先'}
-              </span>
-              <ChevronRight size={12} />
-            </button>
-
-            {state.settings.controller.enabled && (
-              <button
-                className="mode-switch"
-                aria-label="演奏とデスクトップを切替"
-                onClick={() =>
-                  saveSettings({
-                    ...state.settings,
-                    controller: {
-                      ...state.settings.controller,
-                      mode:
-                        state.settings.controller.mode === 'performance'
-                          ? 'desktop'
-                          : 'performance',
-                    },
-                  })
-                }
-              >
-                {state.settings.controller.mode === 'performance'
-                  ? '演奏モード'
-                  : 'デスクトップモード'}
-              </button>
-            )}
-
-            <label className="master-brightness">
-              <Sun size={14} />
-              <span className="sr-only">マスター輝度</span>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={Math.round(state.settings.masterBrightness * 100)}
-                onChange={(e) =>
-                  saveSettings({
-                    ...state.settings,
-                    masterBrightness: Number(e.target.value) / 100,
-                  })
-                }
-              />
-              <output className="numeric">
-                {Math.round(state.settings.masterBrightness * 100)}%
-              </output>
-            </label>
-
+          <span>Keylume</span>
+        </a>
+        <nav aria-label="メインナビゲーション">
+          {pages.map((p) => (
             <button
-              className={'pause-button ' + (state.paused ? 'is-paused' : '')}
-              onClick={() => void act('set_paused', { paused: !state.paused })}
+              key={p.id}
+              className={
+                page === p.id || (p.id === 'settings' && settingsPages.some((s) => s.id === page))
+                  ? 'active'
+                  : ''
+              }
+              aria-current={
+                page === p.id || (p.id === 'settings' && settingsPages.some((s) => s.id === page))
+                  ? 'page'
+                  : undefined
+              }
+              onClick={() => setPage(p.id)}
             >
-              {state.paused ? <Play size={13} /> : <Pause size={13} />}
-              <span>{state.paused ? '再開' : '一時停止'}</span>
+              <p.icon size={18} />
+              {p.name}
             </button>
-
-            <WindowControls />
-          </div>
-        </header>
-
-        <UpdateBanner updates={updates} />
-
-        {!state.settings.setupComplete && !focusMode && (
+          ))}
+        </nav>
+        {!state.settings.setupComplete && (
           <div className="setup-banner">
-            <span>
-              <Keyboard size={14} />
-              プレビューモード · 実機に接続するにはセットアップを開いてください。
-            </span>
             <button onClick={() => setSetup(true)}>
-              セットアップ
-              <ChevronRight size={13} />
+              <Keyboard size={16} /> 実機のセットアップ
             </button>
             <button
               className="icon-button"
               aria-label="案内を閉じる"
               onClick={() => saveSettings({ ...state.settings, setupComplete: true })}
             >
-              <X size={13} />
+              <X size={12} />
             </button>
           </div>
         )}
-
+        <div className="navigation-utilities">
+          <a
+            className="help repository-link"
+            href={homepage}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={(event) => {
+              if (native) {
+                event.preventDefault();
+                void openLink(homepage).catch((error) => toast(String(error)));
+              }
+            }}
+          >
+            <Github size={17} aria-hidden="true" /> GitHubリポジトリ
+          </a>
+          <button className="help" onClick={() => setSetup(true)}>
+            <CircleHelp size={17} />
+            セットアップガイド
+          </button>
+          <details className="sidebar-status">
+            <summary aria-label="接続状況">
+              <div className="connection">
+                <span className={'connection-dot ' + (state.paused ? 'paused' : '')} />
+                <span>
+                  {statusLabels[state.status.connection] ?? state.status.connection}
+                  <small>{state.settings.mock ? 'MockDevice' : 'Launchkey MK4 61'}</small>
+                </span>
+              </div>
+            </summary>
+            <div className="connection-details">
+              <span>
+                <span className="tiny-dot" />
+                {state.paused
+                  ? 'ライティング停止中'
+                  : state.status.connection === 'handoff'
+                    ? 'DAW にポートを解放中'
+                    : state.settings.mock
+                      ? '実機への送信なし · プレビュー'
+                      : 'バックグラウンドで動作中'}
+              </span>
+              <span>
+                {state.status.activeProfile ?? '手動プリセット'}
+                <i />
+                送信 {state.settings.fps} fps
+                <i />
+                {state.layout.leds.filter((l) => l.kind === 'rgb').length} RGB LED
+              </span>
+            </div>{' '}
+            <span>Keylume {appVersion}</span>
+          </details>
+        </div>
+      </header>
+      <div className="app-content">
+        <UpdateBanner updates={updates} />
+        <header className="app-header" data-tauri-drag-region>
+          {page === 'lighting' ? (
+            <h1 data-tauri-drag-region>ホーム</h1>
+          ) : (
+            <span className="toolbar-location" data-tauri-drag-region>
+              {(settingsPages.find((s) => s.id === page) ?? pages.find((p) => p.id === page))?.name}
+            </span>
+          )}
+          {state.settings.controller.enabled && (
+            <button
+              className="mode-switch"
+              aria-label="演奏とデスクトップを切替"
+              onClick={() =>
+                saveSettings({
+                  ...state.settings,
+                  controller: {
+                    ...state.settings.controller,
+                    mode:
+                      state.settings.controller.mode === 'performance' ? 'desktop' : 'performance',
+                  },
+                })
+              }
+            >
+              {state.settings.controller.mode === 'performance'
+                ? '演奏モード'
+                : 'デスクトップモード'}
+            </button>
+          )}
+          <button
+            className={'pause-button ' + (state.paused ? 'is-paused' : '')}
+            onClick={() => void act('set_paused', { paused: !state.paused })}
+          >
+            {state.paused ? <Play size={15} /> : <Pause size={15} />}
+            <span>{state.paused ? '再開' : '一時停止'}</span>
+          </button>
+          <details className="device-options" ref={deviceOptions}>
+            <summary aria-label="本体の操作" title="本体の操作">
+              <Ellipsis size={19} />
+            </summary>
+            <div className="device-options-menu">
+              <label className="master-brightness">
+                <Sun size={17} />
+                <span className="sr-only">マスター輝度</span>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={Math.round(state.settings.masterBrightness * 100)}
+                  onChange={(e) =>
+                    saveSettings({
+                      ...state.settings,
+                      masterBrightness: Number(e.target.value) / 100,
+                    })
+                  }
+                />
+                <output className="numeric">
+                  {Math.round(state.settings.masterBrightness * 100)}%
+                </output>
+              </label>
+              <button
+                className="coexist-status"
+                onClick={() => {
+                  if (deviceOptions.current) deviceOptions.current.open = false;
+                  setPage('coexist');
+                }}
+              >
+                <Radio size={14} />
+                {state.status.effectiveMode === 'handoff' ? 'DAW に譲る' : 'ライティング優先'}
+                <ChevronRight size={12} />
+              </button>
+            </div>
+          </details>
+        </header>
         <main className={'main-view ' + (page === 'lighting' ? 'editing' : '')}>
-          {isSettingsPage(page) && (
+          {settingsPages.some((s) => s.id === page) && (
             <nav className="settings-navigation" aria-label="設定のカテゴリ">
-              {settingsSubpages.map((s) => (
+              {settingsPages.map((s) => (
                 <button
                   key={s.id}
                   className={page === s.id ? 'active' : ''}
@@ -413,48 +434,17 @@ export default function App() {
             <SettingsScreen {...props} updates={updates} onSetup={() => setSetup(true)} />
           )}
         </main>
-
-        {!focusMode && (
-          <footer className="app-footer">
-            <span>
-              <span className="tiny-dot" />
-              {state.paused
-                ? 'ライティング停止中'
-                : state.status.connection === 'handoff'
-                  ? 'DAW にポートを解放中'
-                  : state.settings.mock
-                    ? '実機への送信なし · プレビュー'
-                    : 'バックグラウンドで動作中'}
-            </span>
-            <span>
-              {state.status.activeProfile ?? '手動プリセット'}
-              <i />
-              送信 {state.settings.fps} fps
-              <i />
-              {state.layout.leds.filter((l) => l.kind === 'rgb').length} RGB LED
-            </span>
-          </footer>
-        )}
       </div>
-
       {notice && (
         <div role="status" className="toast">
-          <AlertCircle size={17} />
+          <AlertCircle size={18} />
           <span>{notice}</span>
           <button className="icon-button" aria-label="通知を閉じる" onClick={() => setNotice('')}>
-            <X size={15} />
+            <X size={16} />
           </button>
         </div>
       )}
-
       {setup && <SetupWizard {...props} onClose={() => setSetup(false)} />}
-
-      {presetsModal && (
-        <Modal title="ライティングプリセット" wide onClose={() => setPresetsModal(false)}>
-          <PresetsScreen {...props} />
-        </Modal>
-      )}
-
       {saveName !== null && (
         <Modal title="プリセットを保存" onClose={() => setSaveName(null)}>
           <p className="muted">レイヤー、色補正、OLED 設定をまとめて保存します。</p>
@@ -489,7 +479,7 @@ export default function App() {
               }
             }}
           >
-            <Save size={15} />
+            <Save size={16} />
             保存する
           </button>
         </Modal>

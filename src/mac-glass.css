@@ -1,0 +1,735 @@
+/* macOS provides the sidebar material underneath this WebView. The performance
+   projection uses its own palette and can be completely transparent. */
+:root:not([data-surface='stage']) {
+  color-scheme: light;
+  --bg: #fbfbfb;
+  --panel: #f3f3f3;
+  --raised: #fff;
+  --text: #242424;
+  --muted: #636363;
+  --line: #d9d9d9;
+  --accent: #0868cf;
+  --ok: #33864c;
+  --warn: #8d5a0e;
+  --error: #b03738;
+  --sidebar: #ededed;
+  --sidebar-material: rgba(239, 239, 239, 0.75);
+  --selection: #d9d9d9;
+  --hover: rgba(55, 55, 55, 0.065);
+  --field: #fff;
+  --sheet-shadow: 0 12px 34px rgba(0, 0, 0, 0.17);
+  --text-muted: var(--muted);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-surface='stage']) {
+    color-scheme: dark;
+    --bg: #191919;
+    --panel: #222;
+    --raised: #303030;
+    --text: #ededed;
+    --muted: #aaa;
+    --line: #383838;
+    --accent: #78b4ff;
+    --ok: #78b98b;
+    --warn: #e0b06a;
+    --error: #ed9290;
+    --sidebar: #242424;
+    --sidebar-material: rgba(37, 37, 37, 0.83);
+    --selection: #414141;
+    --hover: rgba(255, 255, 255, 0.065);
+    --field: #303030;
+    --sheet-shadow: 0 12px 34px rgba(0, 0, 0, 0.35);
+  }
+}
+:root:not([data-surface='stage']),
+:root:not([data-surface='stage']) :is(body, #root) {
+  font-family: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'IBM Plex Sans JP', 'Segoe UI', sans-serif;
+}
+:root:not([data-surface='stage']) :is(body, #root) {
+  background: var(--bg);
+}
+:root[data-native-glass],
+:root[data-native-glass] :is(body, #root) {
+  background: transparent;
+}
+.app-shell {
+  flex-direction: row;
+}
+.app-navigation {
+  flex: 0 0 204px;
+  height: 100%;
+  padding: 22px 9px 12px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  background: var(--sidebar);
+  border: 0;
+  border-right: 1px solid var(--line);
+}
+[data-native-glass] .app-navigation {
+  padding-top: 47px;
+  background: var(--sidebar-material);
+}
+.brand {
+  align-self: flex-start;
+  padding: 4px 10px;
+  color: var(--muted);
+}
+.brand > span {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.app-navigation nav {
+  flex-direction: column;
+  gap: 2px;
+  align-items: stretch;
+}
+.app-navigation nav button {
+  height: 35px;
+  justify-content: flex-start;
+  padding: 0 11px;
+  gap: 11px;
+  color: var(--text);
+  font-size: 14px;
+  border: 0;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.app-navigation nav button.active {
+  color: var(--text);
+  background: var(--selection);
+  font-weight: 550;
+}
+.app-navigation nav svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.6;
+  flex-shrink: 0;
+}
+.navigation-utilities {
+  margin: auto 0 0;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 13px;
+  color: var(--muted);
+}
+.navigation-utilities .help,
+.setup-banner button {
+  justify-content: flex-start;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.setup-banner {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 3px 0;
+  padding: 9px 0 0;
+  gap: 0;
+}
+.setup-banner .icon-button {
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
+}
+.sidebar-status {
+  border-top: 1px solid var(--line);
+  padding: 11px 7px 1px;
+}
+.sidebar-status summary {
+  cursor: pointer;
+  list-style: none;
+}
+.sidebar-status summary::-webkit-details-marker,
+.device-options summary::-webkit-details-marker {
+  display: none;
+}
+.connection {
+  gap: 8px;
+}
+.connection > span:nth-child(2) {
+  font-size: 12px;
+}
+.connection small {
+  display: block;
+  margin: 3px 0 0;
+  font-size: 11px;
+}
+.connection-details {
+  display: grid;
+  gap: 5px;
+  line-height: 1.6;
+  margin: 9px 0;
+}
+.connection-details i::after {
+  content: ' · ';
+}
+.app-content {
+  background: var(--bg);
+}
+.app-header {
+  flex: 0 0 52px;
+  position: relative;
+  z-index: 4;
+  gap: 14px;
+  padding: 0 24px;
+  background: var(--bg);
+  border-bottom: 0;
+}
+.app-header h1,
+.toolbar-location {
+  margin-right: auto;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.app-header :is(.mode-switch, .pause-button) {
+  border: 0;
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: transparent;
+  font-size: 12px;
+  color: var(--muted);
+}
+.device-options {
+  position: relative;
+}
+.device-options summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 5px;
+  width: 28px;
+  height: 26px;
+  color: var(--muted);
+}
+.device-options-menu,
+.lighting-picker-tray,
+.modal,
+.toast {
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--raised);
+  box-shadow: var(--sheet-shadow);
+}
+.device-options-menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 200px;
+  margin-top: 5px;
+  padding: 13px;
+  display: grid;
+  gap: 12px;
+}
+.device-options-menu .master-brightness {
+  gap: 8px;
+}
+.device-options-menu .coexist-status {
+  justify-content: flex-start;
+  font-size: 12px;
+}
+.update-banner {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.editor-grid.inspecting {
+  grid-template-columns: minmax(0, 1fr) clamp(215px, 22vw, 300px);
+}
+.editor-main {
+  min-width: 0;
+  padding: clamp(38px, 12vh, 112px) clamp(28px, 5.8vw, 104px) 42px;
+}
+.editor-main > * {
+  max-width: 860px;
+  margin-inline: auto;
+}
+.editor-grid.inspecting .editor-main {
+  padding: 20px 24px 36px;
+}
+.workspace-top {
+  margin-bottom: 18px;
+}
+.workspace-top h2 {
+  font-size: clamp(21px, 2.1vw, 30px);
+  font-weight: 590;
+  letter-spacing: -0.035em;
+}
+.inspector-switch {
+  color: var(--muted);
+  gap: 6px;
+  border: 0;
+  padding: 6px;
+  font-size: 12px;
+}
+.inspector-switch[aria-expanded='true'] {
+  color: var(--text);
+  background: var(--selection);
+}
+.device-stage {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+}
+.device-stage .device-viewport {
+  max-height: none;
+}
+.editor-grid.inspecting .device-stage {
+  padding: 34px 0 35px;
+}
+.stage-tools {
+  top: 0;
+  right: 0;
+}
+.stage-bottom {
+  bottom: 4px;
+  left: 0;
+  right: 0;
+}
+.editor-grid:not(.inspecting)
+  :is(.input-readout, .stage-tools, .stage-bottom, .zones, .layers-section, .editor-tip),
+.inspector[hidden] {
+  display: none;
+}
+.input-readout {
+  padding: 0 0 14px;
+  gap: 10px;
+}
+.inspector {
+  padding: 16px 20px 22px;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--panel);
+}
+.inspector-title {
+  font-size: 14px;
+  font-weight: 550;
+}
+.inspector-bottom {
+  background: var(--panel);
+  border-color: var(--line);
+}
+.home-demo {
+  display: flex;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 0 18px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.home-demo strong {
+  margin-right: 5px;
+  font-size: 13px;
+}
+.home-demo select {
+  max-width: 235px;
+}
+.home-demo output {
+  margin-right: auto;
+}
+.home-demo > button {
+  font-size: 12px;
+  padding-inline: 9px;
+}
+.piano-panel {
+  container: piano / inline-size;
+  background: transparent;
+  border: 0;
+  padding: 18px 0 0;
+}
+.piano-strip {
+  display: grid;
+  grid-template-columns: minmax(225px, 2fr) minmax(360px, 3fr);
+  align-items: center;
+  gap: 16px 20px;
+}
+.piano-source,
+.piano-performance {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.piano-name {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.piano-name strong {
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.instrument-picker {
+  flex-shrink: 0;
+  padding: 3px 7px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.piano-performance .piano-volume {
+  flex: 1;
+  min-width: 90px;
+  max-width: none;
+}
+.piano-performance :is(.octave-control, meter, .piano-panic) {
+  flex-shrink: 0;
+}
+.piano-performance .piano-volume .field {
+  margin: 0;
+}
+.piano-performance .piano-volume .field input {
+  display: block;
+  margin: 0;
+}
+.piano-disclosures {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 20px;
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+@container piano (max-width: 700px) {
+  .piano-strip {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .piano-performance .piano-volume {
+    max-width: 220px;
+  }
+  .piano-disclosures .effect-knobs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.piano-disclosures details {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.piano-disclosures details[open] {
+  flex-basis: 100%;
+}
+.piano-disclosures summary {
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0;
+  line-height: 20px;
+  font-size: 12px;
+}
+.piano-character {
+  border: 0;
+  margin: 4px 0;
+  padding: 8px 0;
+}
+.piano-character .field {
+  margin-bottom: 6px;
+}
+.lighting-actions {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 9px;
+  align-items: center;
+  padding: 16px 0 0;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.lighting-actions h3 {
+  font-size: 13px;
+}
+.lighting-picker {
+  display: contents;
+}
+.lighting-picker-current {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 28px;
+  gap: 6px;
+}
+.lighting-picker-current > svg {
+  flex-shrink: 0;
+  width: 13px;
+}
+.lighting-actions > .subtle {
+  grid-column: 3;
+  grid-row: 1;
+}
+.lighting-picker-tray {
+  position: static;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  width: 100%;
+  padding: 12px 0 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.stage-player,
+.stage-practice,
+.groove-details,
+.stage-options fieldset {
+  border-color: var(--line);
+}
+.stage-toolbar button,
+.stage-transport button,
+.stage-controls-heading button {
+  padding: 5px 9px;
+}
+.stage-controls {
+  background: var(--bg);
+  min-height: 100%;
+}
+.stage-controls-heading > strong,
+.stage-scores strong,
+.groove-heading strong {
+  color: var(--text);
+}
+.stage-preview {
+  border-color: var(--line);
+  border-radius: 7px;
+}
+.card {
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  border-radius: 0;
+  padding: 18px 0;
+  margin-bottom: 8px;
+}
+.card > h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.page-title h1,
+.screen-title h1 {
+  font-size: 25px;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+.stage-tools,
+.stage-mode,
+.segmented,
+.zones button,
+.layer-row,
+.search,
+.mode-card,
+.preset-card,
+.sound-card,
+.library-search,
+.note,
+.color-picker,
+.setup-art,
+.effect-icon,
+.device-emblem,
+.pad-map label,
+.routing-flow,
+.controller-map,
+.midi-monitor,
+.empty-state,
+.lighting-picker-grid button,
+.effect-grid button,
+.badge,
+.tag {
+  background-color: var(--panel);
+  border-color: var(--line);
+  border-radius: 5px;
+}
+.layer-row {
+  border-width: 0 0 1px;
+}
+.stage-tools,
+.stage-mode,
+.segmented {
+  padding: 2px;
+  border: 1px solid var(--line);
+}
+:is(.stage-mode, .segmented, .settings-navigation, .zones) button:is(.active, .selected),
+.icon-button.active,
+.controller-mode [aria-pressed='true'],
+.controller-list button.selected,
+.mode-card.selected,
+.layer-row.selected,
+.preset-card.selected,
+.sound-card.selected {
+  background-color: var(--selection);
+  color: var(--text);
+  border-color: var(--line);
+}
+:root:not([data-surface='stage'])
+  :is(input:not([type='range'], [type='checkbox'], [type='color']), select, textarea),
+.secondary,
+.lighting-picker-current,
+.stage-toolbar button:not(.primary),
+.stage-transport button:not(.primary),
+.home-demo > button:not(.primary),
+.stage-controls-heading button,
+.octave-control button,
+.piano-panic,
+.piano-power {
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background-color: var(--field);
+  color: var(--text);
+}
+select option {
+  background: var(--field);
+  color: var(--text);
+}
+.piano-power {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+  gap: 6px;
+  padding: 0 8px;
+  min-width: 62px;
+  width: auto;
+  height: 30px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.piano-power.active {
+  background: var(--selection);
+  color: var(--text);
+  border-color: var(--line);
+}
+.primary {
+  background: #0868cf;
+  color: #fff;
+  border-radius: 6px;
+  font-weight: 550;
+}
+.primary:hover {
+  background: #095db7;
+}
+.home-demo > .primary {
+  min-height: 30px;
+  background: var(--text);
+  color: var(--bg);
+}
+:root:not([data-surface='stage']) button:enabled:hover:not(.primary),
+.device-options summary:hover {
+  background-color: var(--hover);
+}
+.modal {
+  max-width: min(90vw, 750px);
+  padding: 24px;
+}
+.modal-title h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+.modal::backdrop {
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: none;
+}
+.modal-actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+.modal .primary,
+.modal .secondary {
+  min-height: 30px;
+  padding: 5px 14px;
+}
+.toggle-row i {
+  border-radius: 999px;
+  background: var(--selection);
+  border-color: var(--line);
+}
+.toggle-row i:after {
+  background: white;
+}
+.toggle-row input:checked + i {
+  background: #1875d5;
+  border-color: #1875d5;
+}
+.toggle-row input:checked + i:after {
+  background: white;
+}
+:is(
+  .connection > span,
+  .setup-art span,
+  .empty-state h2,
+  .empty-state h3,
+  .active-profile,
+  .preset-actions button,
+  .master-brightness output
+) {
+  color: var(--text);
+}
+:is(
+  .subtle,
+  .coexist-status,
+  .master-brightness,
+  .zones > span,
+  .input-readout,
+  .layer-select small,
+  .inspector-effect small,
+  .inspector-title .micro,
+  .field > span,
+  .field > span output,
+  .page-title p,
+  .toggle-row small,
+  .note,
+  .badge:not(.ok, .warn),
+  .tag,
+  .performance-page p,
+  .stage-field small,
+  .stage-monitor small,
+  .stage-toolbar > span,
+  .stage-scores small,
+  .groove-heading small,
+  .stage-mode button:not(.active),
+  .effect-grid small,
+  .mode-card p,
+  .card summary,
+  .diagnostic-grid span,
+  .midi-monitor,
+  .guide-text,
+  .routing-flow,
+  .status-line > span:first-child,
+  .priority-line,
+  .color-picker .numeric
+) {
+  color: var(--muted);
+}
+@media (max-width: 1120px) {
+  .editor-main {
+    padding: 44px 32px;
+  }
+  .editor-grid.inspecting .editor-main {
+    padding: 18px;
+  }
+  .app-navigation {
+    padding-inline: 8px;
+    gap: 10px;
+  }
+  .app-header {
+    gap: 7px;
+    padding-inline: 18px;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-native-glass] .app-navigation {
+    background: var(--sidebar);
+  }
+}
