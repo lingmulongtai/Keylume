@@ -1,17 +1,6 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "main",
-  "description": "Local Keylume editor",
+  "identifier": "main", "description": "Local Keylume editor",
   "windows": ["main"],
-  "permissions": [
-    "core:default",
-    "core:window:allow-minimize",
-    "core:window:allow-toggle-maximize",
-    "core:window:allow-close",
-    "core:window:allow-start-dragging",
-    "core:window:allow-is-maximized",
-    "autostart:default",
-    "dialog:default",
-    { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://github.com/lingmulongtai/Keylume" }] }
-  ]
+  "permissions": ["core:default", "autostart:default", "dialog:default", { "identifier": "opener:allow-open-url", "allow": [{ "url": "https://github.com/lingmulongtai/Keylume" }] }]
 }

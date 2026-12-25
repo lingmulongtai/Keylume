@@ -1,85 +1,14 @@
 :root {
   color-scheme: dark;
-  /* Solid deep studio canvas (right main pane) */
-  --bg: #0d0e11;
-  --panel: #141519;
-  --raised: #1b1d23;
-  --hover: rgba(255, 255, 255, 0.06);
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.14);
-
-  /* Typography */
-  --text: #f3f4f6;
-  --text-soft: #c9cdd6;
-  --muted: #868c99;
-
-  /* Reference periwinkle-blue accent & status */
-  --accent: #95b5ff;
-  --accent-strong: #a9c4ff;
-  --accent-ink: #0f131c;
-  --accent-soft: rgba(149, 181, 255, 0.14);
-  --accent-fallback: #95b5ff;
-  --ok: #5cd6a2;
-  --warn: #f2be66;
-  --error: #f27a7a;
-
-  /* Glass sidebar & floating surfaces (Frosted default) */
-  --rail-width: 56px;
-  --sidebar-width: 232px;
-  --sidebar-total: calc(var(--rail-width) + var(--sidebar-width));
-  --glass-rail-bg: rgba(18, 20, 24, 0.64);
-  --glass-sidebar-bg: rgba(24, 27, 32, 0.56);
-  --glass-blur: 28px;
-  --glass-saturate: 145%;
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --glass-highlight: rgba(255, 255, 255, 0.09);
-  --glass-input-bg: rgba(255, 255, 255, 0.07);
-  --glass-pill-bg: #f3f4f6;
-  --glass-pill-ink: #111317;
-
-  /* Floating glass popover / flyout */
-  --flyout-bg: rgba(26, 30, 37, 0.84);
-  --flyout-blur: 30px;
-  --flyout-border: rgba(255, 255, 255, 0.14);
-  --flyout-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.62),
-    0 4px 16px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-
-  /* Radii & motion */
-  --radius-sm: 8px;
-  --radius-md: 11px;
-  --radius-lg: 16px;
-  --radius-pill: 999px;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html[data-glass='clear'] {
-  --glass-rail-bg: rgba(16, 20, 26, 0.12);
-  --glass-sidebar-bg: rgba(255, 255, 255, 0.045);
-  --glass-blur: 3px;
-  --glass-saturate: 145%;
-  --glass-border: rgba(255, 255, 255, 0.24);
-  --glass-highlight: rgba(255, 255, 255, 0.34);
-  --glass-input-bg: rgba(12, 16, 22, 0.26);
-  --flyout-bg: rgba(20, 25, 33, 0.48);
-  --flyout-blur: 10px;
-  --flyout-border: rgba(255, 255, 255, 0.26);
-}
-
-html[data-native='true'] {
-  --glass-rail-bg: rgba(14, 16, 20, 0.42);
-  --glass-sidebar-bg: rgba(20, 23, 28, 0.34);
-}
-
-html[data-native='true'][data-glass='clear'] {
-  --glass-rail-bg: rgba(18, 22, 28, 0.08);
-  --glass-sidebar-bg: rgba(255, 255, 255, 0.03);
-}
-
-@media (max-width: 1160px) {
-  :root {
-    --rail-width: 50px;
-    --sidebar-width: 214px;
-  }
+  --bg: #1a1b1d;
+  --panel: #202123;
+  --raised: #2b2c2f;
+  --line: #3c3d40;
+  --text: #e6e6e7;
+  --muted: #a2a3a7;
+  --accent: #72edc3;
+  --accent-fallback: #72edc3;
+  --ok: #5bd6a0;
+  --warn: #f2b84b;
+  --error: #f26b6b;
 }
